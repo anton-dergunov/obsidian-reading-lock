@@ -1,0 +1,9 @@
+{
+  "id": "reading-lock",
+  "name": "Reading lock",
+  "version": "0.1.0",
+  "minAppVersion": "1.15.0",
+  "description": "On phones and tablets, notes stay in reading view: a stray tap or double-tap never brings up the keyboard. Unlock a note from its header to edit it.",
+  "author": "Anton Dergunov",
+  "isDesktopOnly": false
+}

@@ -1,0 +1,4 @@
+/* Obsidian's own read/edit button, hidden while the note is locked: the lock button replaces it. */
+.reading-lock-hidden {
+  display: none !important;
+}
