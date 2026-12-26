@@ -57,11 +57,22 @@ export default class ReadingLock extends Plugin {
   }
 
   onunload() {
-    this.app.workspace.getLeavesOfType("markdown").forEach((leaf) => {
-      const view = leaf.view as ModalView;
+    for (const view of this.markdownViews()) {
       this.buttons.get(view)?.remove();
       view.modeButtonEl?.removeClass("reading-lock-hidden");
-    });
+    }
+  }
+
+  /**
+   * The open Markdown views that are loaded. After a restart, a background tab holds a
+   * placeholder that is not a MarkdownView until the tab is first shown. It needs no
+   * handling here: loading it calls the patched `setState`, which locks the note.
+   */
+  private markdownViews(): ModalView[] {
+    return this.app.workspace
+      .getLeavesOfType("markdown")
+      .map((leaf) => leaf.view)
+      .filter((view): view is ModalView => view instanceof MarkdownView);
   }
 
   /** Whether the note at `path`, shown in `leaf`, may be in editing view. */
@@ -165,9 +176,8 @@ export default class ReadingLock extends Plugin {
       const view = leaf.view;
       if (!(view instanceof MarkdownView) || view.file?.path !== path) this.unlocked = null;
     }
-    for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
-      const view = leaf.view as ModalView;
-      if (view.getMode() === "source" && !this.mayEdit(leaf, view.file?.path)) void view.setMode(view.modes.preview);
+    for (const view of this.markdownViews()) {
+      if (view.getMode() === "source" && !this.mayEdit(view.leaf, view.file?.path)) void view.setMode(view.modes.preview);
       this.refresh(view);
     }
   }
@@ -200,9 +210,8 @@ export default class ReadingLock extends Plugin {
   /** The locked Markdown view an event happened in, if any. */
   private lockedViewAt(target: EventTarget | null): ModalView | null {
     if (!(target instanceof Element) || !target.closest(".markdown-reading-view")) return null;
-    for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
-      const view = leaf.view as ModalView;
-      if (view.containerEl.contains(target)) return this.mayEdit(leaf, view.file?.path) ? null : view;
+    for (const view of this.markdownViews()) {
+      if (view.containerEl.contains(target)) return this.mayEdit(view.leaf, view.file?.path) ? null : view;
     }
     return null;
   }
